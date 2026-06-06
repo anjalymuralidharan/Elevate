@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Anjaly's shopping mall</title>
+  <style>
+   
+
+ body {
+      margin: 0;
+      background: #fff;
+      color: #5f9edb;
+      font-family: Arial, sans-serif;
+    }
+
+
+
+    .container {
+      width: 95%;
+      margin: 20px auto;
+      border: 2px solid #000000;
+      min-height: 550px;
+      padding: 20px;
+    }
+
+ 
+
+   .navbar {
+      display: flex;
+      align-items: center;
+      border: 2px solid #000000;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+ 
+   .logo {
+      margin-right: 20px;
+      font-size: 18px;
+    }
+
+    input {
+      background: transparent;
+      border: 2px solid ##000000;
+      color: grey;
+      padding: 8px;
+      border-radius: 5px;
+      width: 220px;
+    }
+
+    .links {
+      margin-left: auto;
+    }
+
+    .links a {
+      color: #5f9edb;
+      margin-left: 20px;
+      text-decoration: none;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 18% 62% 20%;
+      margin-top: 20px;
+      min-height: 430px;
+    }
+
+    .left, .right {
+      padding: 10px;
+      border-right: 2px solid ##000000;
+    }
+
+    .right {
+      border-right: none;
+      border-left: 2px solid ##000000;
+    }
+
+    .products {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .card {
+      width: 180px;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .image {
+      width:180px;
+      height: 100px;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+   .image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+        }
+
+    .details {
+      display: flex;
+      justify-content: space-between;
+      border: 2px solid #000000;
+      padding: 5px;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 50%;
+      margin-top: 8px;
+      background: transparent;
+      color: #5f9edb;
+      border: 2px solid #000000;
+      border-radius: 5px;
+      padding: 5px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    button:hover {
+      background: #FFFFFF;
+      color: white;
+    }
+
+    ul {
+      padding-left: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="navbar">
+      <div class="logo">LOGO</div>
+      <input type="text" id="search" placeholder="search bar" onkeyup="searchItems()">
+
+      <div class="links">
+        <a href="#">About us</a>
+        <a href="#">contact</a>
+        <a href="#">signup</a>
+        <a href="#">login</a>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <h3>Total Items: <span id="totalItems">5</span></h3>
+      </div>
+
+      <div class="products" id="productContainer"></div>
+
+      <div class="right">
+        <h3>Added Items: <span id="addedCount">0</span></h3>
+        <h3>Item List:</h3>
+        <ul id="cartList"></ul>
+        <h3>Total Price: ₹<span id="totalPrice">0</span></h3>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+   		const products = [
+ 		 {
+   			 name: "Laptop",
+   			 price: 45000,
+   			 image: "images/laptop.jpg"
+ 		 },
+  		 {
+  			 name: "Phone",
+   			 price: 25000,
+    			image: "images/phone.jpg"
+ 		 },
+ 		 {
+   			 name: "Headphone",
+   			 price: 3000,
+   			 image: "images/headphone.jpg"
+  		 },
+ 		 {
+   			 name: "Smart Watch",
+   			 price: 5000,
+  			 image: "images/watch.jpg"
+ 		 },
+	         {
+   			 name: "Camera",
+    			 price: 35000,
+                         image: "images/camera.jpg"
+                 }
+					];
+
+    let cart = [];
+
+    function displayProducts(items) 
+			{
+  				const container = document.getElementById("productContainer");
+  				container.innerHTML = "";
+
+ 		 		items.forEach(product => {
+    				container.innerHTML += `
+      				<div class="card">
+        			<div class="image">
+          			<img src="${product.image}" alt="${product.name}">
+        			</div>
+
+        			<div class="details">
+          			<span>${product.name}</span>
+          			<span>₹${product.price}</span>
+				</div>
+				<div class="buttons">
+    						<button onclick="removeFromCart('${product.name}')">-</button>
+   					        <button onclick="addToCart('${product.name}', ${product.price})">+</button>
+                                 </div>
+
+   					 `;
+ 				 });
+			}
+    function addToCart(name, price) 
+			{
+
+    				const existingItem = cart.find(item => item.name === name);
+
+    				if (existingItem) 
+				{
+      				  existingItem.quantity += 1;
+   			 	} 
+				else 
+				{
+       				 cart.push({
+           					 name: name,
+         				         price: price,
+            					 quantity: 1
+       					 });
+   			 }
+
+   				 updateCart();
+			}
+
+    function removeFromCart(name) 
+			{
+
+   			 	const item = cart.find(item => item.name === name);
+
+   				 if (!item) return;
+
+   				 item.quantity--;
+
+  		       		 if (item.quantity === 0) 
+				  {
+     				   cart = cart.filter(item => item.name !== name);
+  				  }
+
+  				  updateCart();
+			}
+
+
+
+
+
+
+
+
+ function updateCart() {
+
+   		 const cartList = document.getElementById("cartList");
+  		  cartList.innerHTML = "";
+
+  		  let totalPrice = 0;
+ 		   let totalItems = 0;
+
+  		  cart.forEach(item => {
+
+    		    const subTotal = item.price * item.quantity;
+
+    		    totalPrice += subTotal;
+   		     totalItems += item.quantity;
+
+   		     cartList.innerHTML += `
+     		       <li>
+           		     ${item.name} × ${item.quantity}
+              		     = ₹${subTotal}
+           		 </li>
+      		  `;
+  		  });
+
+  		  document.getElementById("addedCount").innerText = totalItems;
+ 		   document.getElementById("totalPrice").innerText = totalPrice;
+		}
+
+    function searchItems() 
+			{
+      				const value = document.getElementById("search").value.toLowerCase();
+
+      				const filtered = products.filter(product =>
+        			product.name.toLowerCase().includes(value)
+     				 );
+
+     				 displayProducts(filtered);
+    			}
+
+    displayProducts(products);
+  </script>
+</body>
+</html>
